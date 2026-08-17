@@ -1,0 +1,323 @@
+# apps to install to get the best out of this config
+# window colorswindow colors
+set $border #FF0000
+set $focused #FF6F71
+
+client.focused $border $border $border $border
+client.focused_inactive $border $border $border $border
+client.unfocused $border $border $border $border
+client.urgent $border $border $border $border
+
+
+input type:keyboard {
+	xkb_layout numsym
+}
+
+
+
+
+#pops open the world clock gui
+bindcode 191 exec $HOME/.config/polybar/worldclock.sh
+#turn down media
+bindcode 192 exec $HOME/dotfiles/mediadown.sh
+#turn up media
+bindcode 193 exec $HOME/dotfiles/mediaup.sh
+#turn up fluxer
+bindsym F24 exec $HOME/dotfiles/fluxerup.sh
+#turn down fluxer
+bindsym F23 exec $HOME/dotfiles/fluxerdown.sh
+
+#set i3 font
+font pango:JetBrainsMono Nerd Font Mono,noto-fonts,noto-fonts-emoji 11
+
+#set window gaps 
+set $gaps 8
+#set border width 
+default_border pixel 5
+gaps outer $gaps
+gaps inner $gaps
+
+#set super key as the modifier key
+set $mod Mod4
+
+# Start XDG autostart .desktop files using dex. See also
+# https://wiki.archlinux.org/index.php/XDG_Autostart
+#exec --no-startup-id dex --autostart --environment i3
+
+# lock the system to reinput your password
+bindsym $mod+shift+i exec --no-startup-id swaylock -c 000000
+
+# Use pactl to adjust volume in PulseAudio.
+# raises computer volume
+bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5% && $refresh_i3status
+# lowers volume
+bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -5% && $refresh_i3status
+#mutes sounds
+bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
+# mutes the mic
+bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
+#play media
+bindsym XF86AudioPlay exec --no-startup-id playerctl play-pause
+#pause media
+bindsym XF86AudioPause exec --no-startup-id playerctl play-pause
+#media next
+bindsym XF86AudioNext exec --no-startup-id playerctl next
+#media previous
+bindsym XF86AudioPrev exec --no-startup-id playerctl previous
+#media stop
+bindsym XF86AudioStop exec --no-startup-id playerctl stop
+
+# switches audio to preset sources
+bindsym $mod+F1 exec $HOME/dotfiles/.audioswap.sh
+# focus pip videos
+bindsym $mod+shift+p exec swaymsg '[app_id="picture-in-picture"] focus'
+# takes a screenshot of selected region 
+bindsym $mod+shift+s exec $HOME/dotfiles/screenshot selection
+# open color picker 
+bindsym $mod+control+s exec $HOME/dotfiles/screenshot color
+# takes a screenshot of the current window and opens it 
+bindsym $mod+s exec $HOME/dotfiles/screenshot window 
+# open bc in topbar
+bindsym $mod+shift+plus exec notify-send $(dmenu -p "calc" <&- | bc -l 2>/dev/null)
+
+# Use Mouse+$mod to drag floating windows to their wanted position
+floating_modifier $mod
+# Load the layout onto the current workspace
+bindsym $mod+shift+u exec i3-resurrect restore -w firefox
+# move tiling windows via drag & drop by left-clicking into the title bar,
+# or left-clicking anywhere into the window while holding the floating modifier.
+
+# applications
+#open fluxer
+bindsym $mod+g exec $HOME/pkg/Fluxer\ Canary-2026.816.172808-linux-x64/fluxer-canary
+#focus fluxer
+bindsym $mod+shift+g exec swaymsg '[app_id="fluxer"] focus'
+#open vencord
+bindsym $mod+ctrl+g exec $HOME/pkg/vencord.AppImage
+#focus vencord
+bindsym $mod+shift+ctrl+g exec swaymsg '[app_id="discord"] focus'
+#starts recording in obs
+bindsym $mod+o exec obs --startrecording
+#opens xkill to kill programs
+bindsym $mod+shift+x exec xkill
+#opens xprop
+bindsym $mod+x exec kitty --hold xprop
+#opens notes launcher
+bindsym $mod+n exec $HOME/.config/sway/notes.sh
+#opens private notes
+bindsym $mod+shift+n exec $HOME/.config/sway/jan.sh
+#opens veracrypt
+bindsym $mod+v exec veracrypt
+#focus veracrypt
+bindsym $mod+shift+v exec swaymsg '[app_id="veracrypt"] focus'
+#open the icon picker
+bindsym $mod+comma exec rofi nerdy -show nerdy
+#opens btop in terminal workspace
+bindsym $mod+ctrl+Return exec $HOME/.config/sway/.btop.sh
+#opens a fresh terminal
+bindsym $mod+Return exec kitty --title ck1
+# opens main browser
+bindsym $mod+b exec $HOME/pkg/zen.AppImage
+# focus the main browser
+bindsym $mod+shift+b exec swaymsg '[app_id="zen"] focus'
+# focuses main terminal window
+bindsym $mod+shift+Return exec swaymsg '[app_id="kitty"] focus'
+# opens the shortcut list
+bindsym $mod+shift+o exec $HOME/dotfiles/i3/i3key.sh
+# opens a window switcher
+bindsym Mod1+Tab exec rofi -show window
+# opens localsend 
+bindsym $mod+t exec $HOME/pkg/localsend.AppImage
+#focus local send
+bindsym $mod+shift+t exec swaymsg '[app_id="localsend"] focus'
+# opens wallpaper changer
+bindsym $mod+w exec $HOME/.config/sway/wallpaper.sh
+#opens my Ai
+bindsym $mod+a exec $HOME/dotfiles/secondai.sh
+#opens secondai
+bindsym $mod+ctrl+a exec $HOME/dotfiles/lumo.sh
+#opens authenticator
+bindsym $mod+e exec $HOME/pkg/ente-auth.AppImage
+#focus authenticator
+bindsym $mod+shift+e exec swaymsg '[app_id="enteauth"] focus'
+#focus ai 
+bindsym $mod+shift+a exec swaymsg '[app_id="gemini"] focus'
+#focus second ai
+bindsym $mod+shift+ctrl+a exec swaymsg '[app_id="lumo"] focus'
+
+
+mode "mouse_mode" {
+    bindsym h seat - cursor move -20 0
+    bindsym j seat - cursor move 0 20
+    bindsym k seat - cursor move 0 -20
+    bindsym l seat - cursor move 20 0
+
+    # Fast movement with Shift
+    bindsym Shift+h seat - cursor move -100 0
+    bindsym Shift+j seat - cursor move 0 100
+    bindsym Shift+k seat - cursor move 0 -100
+    bindsym Shift+l seat - cursor move 100 0
+
+    # Exit mouse mode back to normal
+    bindsym Return mode "default"
+
+
+    bindsym space seat - cursor press BTN_LEFT, seat - cursor release BTN_LEFT
+}
+
+# Toggle mouse mode with Mod + z
+bindsym $mod+z mode "mouse_mode"
+
+# opens command list
+bindsym $mod+Mod1+o exec cat $HOME/.config/sway/cmdlist.txt | rofi -dmenu -i -p "command dictionary"
+
+# kill focused window
+bindsym $mod+Shift+w kill
+
+# start dmenu (a program launcher)
+bindsym $mod+d exec rofi -show drun
+
+# change focus
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+
+# move focused window left
+bindsym $mod+Shift+h move left 40 px
+# move focused window down
+bindsym $mod+Shift+j move down 40 px
+# move focused window up
+bindsym $mod+Shift+k move up 40 px
+# move focused window right
+bindsym $mod+Shift+l move right 40 px
+
+# enter fullscreen mode for the focused container
+bindsym $mod+f fullscreen toggle
+# toggle tiling / floating
+bindsym $mod+Shift+space floating toggle
+# toggle sticky window
+bindsym $mod+ctrl+space sticky toggle 
+# change focus between tiling / floating windows
+bindsym $mod+space focus mode_toggle
+
+# We use variables to avoid repeating the names in multiple places.
+set $ws1 "firefox"
+set $ws2 "ai"
+set $ws3 "games"
+set $ws4 "cli"
+set $ws5 "chatapps"
+set $ws6 "6"
+set $ws7 "7"
+set $ws8 "8"
+set $ws9 "9"
+set $ws10 "bg apps"
+
+# Automatically float and make Picture-in-Picture windows sticky
+for_window [title="Picture-in-Picture"] floating enable, sticky enable
+for_window [title="Picture-in-picture"] floating enable, sticky enable
+for_window [window_role="PictureInPicture"] floating enable, sticky enable
+
+# workspace default monitor
+workspace $ws1 output DP-4
+workspace $ws3 output DP-4
+workspace $ws2 output DP-0
+workspace $ws4 output DP-0
+workspace $ws10 output DP-4
+workspace $ws5 output DP-4
+
+# workspace assignment for apps on start up
+#assign [class="zen"] $ws1
+assign [class="zen"] $ws1
+assign [class="kitty"] $ws1
+assign [class="obs"] $ws4
+assign [class="discord"] $ws2
+assign [class="steamwebhelper"] $ws3
+assign [class="steam"] $ws3
+assign [class="Noisetorch"] $ws10
+assign [class="wootility"] $ws2
+assign [class="vesktop"] $ws5
+assign [class="fluxer"] $ws5
+assign [class="discord"] $ws5
+assign [class="Minecraft 26.2"] $ws3
+
+# switch to workspace
+bindsym $mod+1 workspace $ws1
+bindsym $mod+2 workspace $ws2
+bindsym $mod+3 workspace $ws3
+bindsym $mod+4 workspace $ws4
+bindsym $mod+5 workspace $ws5
+bindsym $mod+6 workspace $ws6
+bindsym $mod+7 workspace $ws7
+bindsym $mod+8 workspace $ws8
+bindsym $mod+9 workspace $ws9
+bindsym $mod+0 workspace $ws10
+
+# move focused container to workspace
+bindsym $mod+shift+1 move container to workspace $ws1
+bindsym $mod+shift+2 move container to workspace $ws2
+bindsym $mod+shift+3 move container to workspace $ws3
+bindsym $mod+shift+4 move container to workspace $ws4
+bindsym $mod+shift+5 move container to workspace $ws5
+bindsym $mod+shift+6 move container to workspace $ws6
+bindsym $mod+shift+7 move container to workspace $ws7
+bindsym $mod+shift+8 move container to workspace $ws8
+bindsym $mod+shift+9 move container to workspace $ws9
+bindsym $mod+shift+0 move container to workspace $ws10
+
+# reload the configuration file
+# restart i3place (preserves your layout/session, can be used to upgrade i3)
+bindsym $mod+Shift+r reload
+# exit i3 (logs you out of your X session)
+# bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do'Yes, exit i3' 'i3-msg exit'"
+# resize window (you can also use the mouse for that)
+mode "resize" {
+        # These bindings trigger as soon as you enter the resize mode
+
+        # Pressing left will shrink the window’s width.
+        # Pressing right will grow the window’s width.
+        # Pressing up will shrink the window’s height.
+        # Pressing down will grow the window’s height.
+	set $rs 100
+        bindsym h resize shrink width $rs px
+        bindsym j resize grow height $rs px
+        bindsym k resize shrink height $rs px
+        bindsym l resize grow width $rs px
+
+   # resizing off of center 
+# Resize width evenly (Grow)
+bindsym $mod+Shift+l exec $HOME/.config/sway/centerresize.sh grow width 100
+
+# Resize width evenly (Shrink)
+bindsym $mod+Shift+h exec $HOME/.config/sway/centerresize.sh shrink width 100
+
+# Resize height evenly (Grow)
+bindsym $mod+Shift+k exec $HOME/.config/sway/centerresize.sh grow height 100
+
+# Resize height evenly (Shrink)
+bindsym $mod+Shift+j exec $HOME/.config/sway/centerresize.sh shrink height 100
+
+
+               # back to normal: Enter or Escape or $mod+r
+
+        bindsym Return mode "default"
+        bindsym Escape mode "default"
+        bindsym $mod+r mode "default"
+}
+
+
+bindsym $mod+r mode "resize"
+
+# startup commands
+exec waybar
+exec_always xrandr --output DP-4 --left-of DP-0
+exec_always mullvad connect
+exec_always swaybg -i $HOME/.config/sway/backgrounds/felix.png
+exec --no-startup-id xset s off -dpms
+exec xmodmap $HOME/.config/sway/xmodmap
+exec $HOME/pkg/fluxer.AppImage
+exec $HOME/pkg/vencord.AppImage
+exec_always xrandr --output DP-0 --auto --right-of DP-4
+exec_always autotiling
+exec $HOME/pkg/zen.AppImage
+exec kitty --tile ck1
