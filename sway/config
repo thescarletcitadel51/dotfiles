@@ -224,6 +224,9 @@ for_window [title="Picture-in-Picture"] floating enable, sticky enable
 for_window [title="Picture-in-picture"] floating enable, sticky enable
 for_window [window_role="PictureInPicture"] floating enable, sticky enable
 
+
+for_window [app_id="zenity"] floating enabled, sticky enabled
+
 # workspace default monitor
 workspace $ws1 output DP-4
 workspace $ws3 output DP-4
@@ -238,11 +241,10 @@ assign [app_id="zen-twilight"] workspace $ws1
 assign [app_id="kitty"] workspace $ws1
 
 # workspace assignment for apps on start up
-#assign [class="zen"] $ws1
 assign [app_id="kitty"] workspace $ws1
 assign [app_id="obs"] workspace $ws4
-assign [app_id="vesktop"] workspace $ws2
-assign [app_id="vencord"] workspace $ws2
+assign [app_id="vesktop"] workspace $ws5
+assign [app_id="vencord"] workspace $ws5
 assign [app_id="steamwebhelper"] workspace $ws3
 assign [app_id="steam"] workspace $ws3
 assign [app_id="wootility"] workspace $ws2
@@ -317,7 +319,7 @@ exec $HOME/pkg/Fluxer\ Canary-2026.816.172808-linux-x64/fluxer-canary
 exec $HOME/pkg/vencord.Appimage
 exec_always xrandr --output DP-0 --auto --right-of DP-4
 exec_always autotiling
-exec $HOME/pkg/zen.AppImage
+exec $HOME/pkg/zen/zen
 exec kitty --title ck1
 exec_always $HOME/.config/sway/centermouse.sh
 exec_always dunst
