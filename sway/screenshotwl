@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+case "$1" in
+    selection)
+        # Capture selected area, save to temp file, copy to clipboard, then cleanup
+        tmp_file=$(mktemp --suffix=.png)
+        trap 'rm -f "$tmp_file"' EXIT
+        
+        grimshot save area "$tmp_file" && wl-copy < "$tmp_file"
+        ;;
+    window-copy)
+        # Capture focused window, save to temp file, copy to clipboard, then cleanup
+        tmp_file=$(mktemp --suffix=.png)
+        trap 'rm -f "$tmp_file"' EXIT
+        
+        grimshot save active "$tmp_file" && wl-copy < "$tmp_file"
+        ;;
+    window-view)
+        # Capture focused window and pipe directly into imv
+        grimshot save active - | imv -
+        ;;
+    *)
+        echo "Usage: $0 {selection|window-copy|window-view}"
+        exit 1
+        ;;
+esac

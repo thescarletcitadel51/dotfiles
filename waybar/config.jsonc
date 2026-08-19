@@ -4,12 +4,14 @@
   "exclusive": true,
   "modules-left": [
     "sway/workspaces",
+    "custom/song",
 
   ],
   "modules-center": [
     "clock"
   ],
   "modules-right": [
+    "custom/timer-bar",
     "custom/mullvad",
     "pulseaudio#source",
     "cpu",
@@ -20,14 +22,14 @@
 
   "reload_style_on_change": true,
 
-  "hyprland/window": {
+  "wayland/window": {
       "format": "{class}  {title}",
       "icon": false,
       "max-length": 50,
       "separate-outputs": true,
       "tooltip": false
   },
-  "hyprland/workspaces": {
+  "wayland/workspaces": {
       "format": "{icon}",
       "tooltip": false,
       "all-outputs": false,
@@ -99,9 +101,9 @@
     "interval": 30,
     "unit": "GB",
     "format": "disk: {specific_used:0.2f}G",
-    "path": "/",
+    "path": "/home/crimson",
     "tooltip": true,
-    "tooltip-format": "Root: Used {specific_used:0.2f}G / free {specific_free:0.2f}G",
+    "tooltip-format": "/home: Used {specific_used:0.2f}G / free {specific_free:0.2f}G",
   },
 	"custom/mullvad": {
     "exec": "~/.config/waybar/mullvad.sh",
@@ -111,6 +113,19 @@
     "on-click-right": "mullvad disconnect",
     "tooltip": true
 },
+	"custom/song": {
+	"exec": "/home/crimson/.config/waybar/song.sh",
+	"return-type": "json",
+	"interval": 1,
+	"on-click": "playerctl pause"
+},
+	"custom/timer-bar": {
+	"format": "{}  ",
+	"exec": "/home/crimson/.config/waybar/timer-bar.sh",
+	"on-click": "/$HOME/.config/waybar/timer-controls.sh",
+	"interval": 1,
+},
+
   "clock": {
   	"format": "{:%H:%M}",
   	"format-alt": "{:%A, %B %d, %Y (%R)} 󰃰 ",

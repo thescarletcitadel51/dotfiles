@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
-export DISPLAY="${DISPLAY:-:0}"
 
-# Dependencies check
-for cmd in xclip import notify-send; do command -v "$cmd" &>/dev/null || { echo "Missing: $cmd" >&2; exit 1; }; done
+# Dependencies check for Wayland tools
+for cmd in grim slurp wl-copy notify-send; do
+    command -v "$cmd" &>/dev/null || { echo "Missing: $cmd" >&2; exit 1; }
+done
 
-OUTDIR="${2:-$HOME/Screenshots}"; mkdir -p "$OUTDIR"
+OUTDIR="${2:-$HOME/Screenshots}"
+mkdir -p "$OUTDIR"
 FILE="$OUTDIR/$(date +%Y%m%d_%H%M%S).png"
-TMP=$(mktemp --suffix=.png); trap 'rm -f "$TMP"' EXIT
+TMP=$(mktemp --suffix=.png)
+trap 'rm -f "$TMP"' EXIT
 
-
-post(){ 
+post() { 
     [[ "${WATERMARK:-}" == "1" ]] && { 
         command -v magick &>/dev/null || { echo "Missing: magick" >&2; exit 1; }
         # Watermark subsystem (env overrides supported)
@@ -21,35 +23,42 @@ post(){
             -annotate +20+20 "${WATERMARK_TEXT:-$(date '+%Y-%m-%d %H:%M')}" \
             "$FILE"
     }
-    xclip -selection clipboard -t image/png -i "$FILE" && notify-send -i "$FILE" "Screenshot: $(basename "$FILE")"
-    command -v imgcliphist && imgcliphist add
+    wl-copy -t image/png < "$FILE" && notify-send -i "$FILE" "Screenshot: $(basename "$FILE")"
+    command -v imgcliphist &>/dev/null && imgcliphist add
 }
 
-colorpicker(){ 
+colorpicker() { 
     command -v magick &>/dev/null || { notify-send "Missing: magick"; exit 1; }
-    if command -v slop &>/dev/null; then
-        import -window root -crop "$(slop --tolerance=0 || exit 1)" "$TMP"
-    else
-        import "$TMP"
-    fi
+    
+    # Capture a single pixel using grim and slurp
+    local region
+    region=$(slurp -p -d 2>/dev/null) || exit 1
+    grim -g "$region" "$TMP"
+    
+    local hex
     hex=$(magick "$TMP" -scale 1x1\! -format "#%[hex:p{0,0}]" info: 2>/dev/null || echo "#??????")
-    echo "$hex" | xclip -selection clipboard -i && notify-send -i "$TMP" "Color: $hex"
+    echo -n "$hex" | wl-copy && notify-send -i "$TMP" "Color: $hex"
 }
 
-capture_full(){ 
-    import -window root "$FILE" && xviewer "$FILE"
+capture_full() { 
+    grim "$FILE" && post
 }
 
-capture_window(){ 
-    command -v xdotool &>/dev/null || { echo "Missing: xdotool" >&2; exit 1; }
-    import -window "$(xdotool getwindowfocus -f)" "$FILE" && xviewer "$FILE"
+capture_window() { 
+    # On Wayland, interactive window/region selection is handled via slurp
+    grim -g "$(slurp)" "$FILE" && post
 }
 
-capture_selection(){ 
-    import "$FILE" && post
+capture_selection() { 
+    grim -g "$(slurp)" "$FILE" && post
 }
 
-main(){ 
+show_help() {
+    echo "Usage: $(basename "$0") [full|window|selection|colorpicker] [output_dir]"
+    exit 0
+}
+
+main() { 
     case "${1:-}" in
         -h|--help) show_help ;;
         color*)    colorpicker ;;

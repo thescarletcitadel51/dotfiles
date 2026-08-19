@@ -5,7 +5,7 @@ require("crimson.options")
 require("plugins.render-markdown")
 require("lazy").setup("crimson.lazy")
 require("plugins.telescope")
-print "init.lua loaded successfully"
+print "loading good"
 
 -- sets the clip board to work with xclip
 vim.opt.clipboard = "unnamedplus"

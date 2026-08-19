@@ -1,20 +1,17 @@
 # apps to install to get the best out of this config
 # window colorswindow colors
-set $border #FF0000
-set $focused #FF6F71
+set $border #ac0003
+set $focused #FF0000
 
-client.focused $border $border $border $border
+client.focused $focused $focused $focused $focused
 client.focused_inactive $border $border $border $border
 client.unfocused $border $border $border $border
 client.urgent $border $border $border $border
 
 
 input type:keyboard {
-	xkb_layout numsym
+	xkb_layout "numsym,us"
 }
-
-
-
 
 #pops open the world clock gui
 bindcode 191 exec $HOME/.config/polybar/worldclock.sh
@@ -68,15 +65,15 @@ bindsym XF86AudioPrev exec --no-startup-id playerctl previous
 bindsym XF86AudioStop exec --no-startup-id playerctl stop
 
 # switches audio to preset sources
-bindsym $mod+F1 exec $HOME/dotfiles/.audioswap.sh
+bindsym $mod+F1 exec $HOME/.config/sway/audioswap.sh
 # focus pip videos
-bindsym $mod+shift+p exec swaymsg '[app_id="picture-in-picture"] focus'
+bindsym $mod+shift+p exec swaymsg '[title="(?i)picture-in-picture"] focus'
 # takes a screenshot of selected region 
-bindsym $mod+shift+s exec $HOME/dotfiles/screenshot selection
-# open color picker 
-bindsym $mod+control+s exec $HOME/dotfiles/screenshot color
+bindsym $mod+shift+s exec $HOME/.config/sway/screenshotwl selection
+# focused window saves to clipboard
+bindsym $mod+s exec $HOME/.config/sway/screenshotwl window-copy
 # takes a screenshot of the current window and opens it 
-bindsym $mod+s exec $HOME/dotfiles/screenshot window 
+bindsym $mod+control+s exec $HOME/.config/sway/screenshotwl window-view
 # open bc in topbar
 bindsym $mod+shift+plus exec notify-send $(dmenu -p "calc" <&- | bc -l 2>/dev/null)
 
@@ -86,6 +83,13 @@ floating_modifier $mod
 bindsym $mod+shift+u exec i3-resurrect restore -w firefox
 # move tiling windows via drag & drop by left-clicking into the title bar,
 # or left-clicking anywhere into the window while holding the floating modifier.
+
+
+
+bindsym ctrl+Escape exec swaymsg input type:keyboard xkb_layout us
+bindsym Mod1+Escape exec swaymsg input type:keyboard xkb_layout numsym
+
+
 
 # applications
 #open fluxer
@@ -117,9 +121,9 @@ bindsym $mod+ctrl+Return exec $HOME/.config/sway/.btop.sh
 #opens a fresh terminal
 bindsym $mod+Return exec kitty --title ck1
 # opens main browser
-bindsym $mod+b exec $HOME/pkg/zen.AppImage
+bindsym $mod+b exec /home/crimson/pkg/zen/zen
 # focus the main browser
-bindsym $mod+shift+b exec swaymsg '[app_id="zen"] focus'
+bindsym $mod+shift+b exec swaymsg '[app_id="zen" tiling] focus'
 # focuses main terminal window
 bindsym $mod+shift+Return exec swaymsg '[app_id="kitty"] focus'
 # opens the shortcut list
@@ -163,6 +167,8 @@ mode "mouse_mode" {
 
 
     bindsym space seat - cursor press BTN_LEFT, seat - cursor release BTN_LEFT
+    bindsym c seat - cursor press BTN_MIDDLE, seat - cursor release BTN_MIDDLE
+    bindsym shift+space seat - cursor press BTN_RIGHT, seat - cursor release BTN_RIGHT
 }
 
 # Toggle mouse mode with Mod + z
@@ -226,20 +232,24 @@ workspace $ws4 output DP-0
 workspace $ws10 output DP-4
 workspace $ws5 output DP-4
 
+
+
+assign [app_id="zen-twilight"] workspace $ws1
+assign [app_id="kitty"] workspace $ws1
+
 # workspace assignment for apps on start up
 #assign [class="zen"] $ws1
-assign [class="zen"] $ws1
-assign [class="kitty"] $ws1
-assign [class="obs"] $ws4
-assign [class="discord"] $ws2
-assign [class="steamwebhelper"] $ws3
-assign [class="steam"] $ws3
-assign [class="Noisetorch"] $ws10
-assign [class="wootility"] $ws2
-assign [class="vesktop"] $ws5
-assign [class="fluxer"] $ws5
-assign [class="discord"] $ws5
-assign [class="Minecraft 26.2"] $ws3
+assign [app_id="kitty"] workspace $ws1
+assign [app_id="obs"] workspace $ws4
+assign [app_id="vesktop"] workspace $ws2
+assign [app_id="vencord"] workspace $ws2
+assign [app_id="steamwebhelper"] workspace $ws3
+assign [app_id="steam"] workspace $ws3
+assign [app_id="wootility"] workspace $ws2
+assign [app_id="vesktop"] workspace $ws5
+assign [app_id="fluxer-canary"] workspace $ws5
+assign [app_id="discord"] workspace $ws5
+assign [app_id="Minecraft 26.2"] workspace $ws3
 
 # switch to workspace
 bindsym $mod+1 workspace $ws1
@@ -265,6 +275,7 @@ bindsym $mod+shift+8 move container to workspace $ws8
 bindsym $mod+shift+9 move container to workspace $ws9
 bindsym $mod+shift+0 move container to workspace $ws10
 
+
 # reload the configuration file
 # restart i3place (preserves your layout/session, can be used to upgrade i3)
 bindsym $mod+Shift+r reload
@@ -284,18 +295,6 @@ mode "resize" {
         bindsym k resize shrink height $rs px
         bindsym l resize grow width $rs px
 
-   # resizing off of center 
-# Resize width evenly (Grow)
-bindsym $mod+Shift+l exec $HOME/.config/sway/centerresize.sh grow width 100
-
-# Resize width evenly (Shrink)
-bindsym $mod+Shift+h exec $HOME/.config/sway/centerresize.sh shrink width 100
-
-# Resize height evenly (Grow)
-bindsym $mod+Shift+k exec $HOME/.config/sway/centerresize.sh grow height 100
-
-# Resize height evenly (Shrink)
-bindsym $mod+Shift+j exec $HOME/.config/sway/centerresize.sh shrink height 100
 
 
                # back to normal: Enter or Escape or $mod+r
@@ -309,15 +308,17 @@ bindsym $mod+Shift+j exec $HOME/.config/sway/centerresize.sh shrink height 100
 bindsym $mod+r mode "resize"
 
 # startup commands
-exec waybar
+exec workspace $ws1
+exec_always $HOME/.config/waybar/launch.sh
 exec_always xrandr --output DP-4 --left-of DP-0
 exec_always mullvad connect
 exec_always swaybg -i $HOME/.config/sway/backgrounds/felix.png
-exec --no-startup-id xset s off -dpms
-exec xmodmap $HOME/.config/sway/xmodmap
-exec $HOME/pkg/fluxer.AppImage
-exec $HOME/pkg/vencord.AppImage
+exec $HOME/pkg/Fluxer\ Canary-2026.816.172808-linux-x64/fluxer-canary
+exec $HOME/pkg/vencord.Appimage
 exec_always xrandr --output DP-0 --auto --right-of DP-4
 exec_always autotiling
 exec $HOME/pkg/zen.AppImage
-exec kitty --tile ck1
+exec kitty --title ck1
+exec_always $HOME/.config/sway/centermouse.sh
+exec_always dunst
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
